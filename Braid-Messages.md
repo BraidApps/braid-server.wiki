@@ -113,7 +113,7 @@ A presence notification comes from the domain in which a session has opened or c
    type: 'cast', 
    request: 'presence', 
    data: {
-      target: {userId: 'karen', domain: 'widgetcorp.com', resource: '273516ed-65cb-43ce-b2d5-65a88b8168dd'},
+      address: {userId: 'karen', domain: 'widgetcorp.com', resource: '273516ed-65cb-43ce-b2d5-65a88b8168dd'},
       online: false
    }
 }
