@@ -7,7 +7,12 @@ To understand braid, a good place to start is to see what happens between a new 
 2. Once open, the client authenticates by sending a message:
 
 ```js
-{id: 1, type: 'request', request: 'register', data: {user: 'joe', password: 'aGVsbG8gd29ybGQ='}}
+{
+   id: 1, 
+   type: 'request', 
+   request: 'register', 
+   data: {user: 'joe', password: 'aGVsbG8gd29ybGQ='}
+}
 ```
 
 3. The server responds:
