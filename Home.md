@@ -25,7 +25,7 @@ Let's imagine that Joe has just installed a braid-compatible app on his phone.  
    from: {domain: 'widgetcorp.com'}, 
    to: [{userId: 'joe', domain: 'example.org', resource: '58fa79d5-e970-4fdd-a049-872e1594ed5b'}], 
    type: 'reply', 
-   request: 'register', 
+   request: 'register' 
 }
 ```
 
