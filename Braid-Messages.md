@@ -320,10 +320,6 @@ The federation connection can be used by either domain for on-going messages to 
 }
 ```
 
-# Tiles
-
-The subject of tiles is an important part of braid and is discussed in its own section.
-
 # Custom Request Types
 
 Anyone can define new request types for end-to-end messages.  To avoid naming collisions, all custom request types must be expressed in the form of a URL using a domain under the control of the inventor.  For example, if you control the example.org domain, you could invent a request type called 'http://example.org/braid/fetch-song' and describe the structure of the object, if any, that should appear in the data field, as well as if there should be a reply and, if so, what the structure of the data should be in that reply.
