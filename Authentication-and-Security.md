@@ -23,11 +23,36 @@ To authenticate a braid session, after opening a websocket, the client sends a r
    request: 'auth', 
    data: {user: 'joe', password: 'aGVsbG8gd29ybGQ='}
 }
+
+{
+   id: 1, 
+   from: {domain: 'widgetcorp.com'}, 
+   to: [{userId: 'joe', domain: 'widgetcorp.org', resource: 'db9206a0-6141-45ac-93c5-465ee7bd78ca'}], 
+   type: 'reply', 
+   request: 'auth' 
+}
 ```
 
 Note that there is no addressing in this message.  Until authenticated, the only entity the client can communicate with is its server and therefore the recipient is implicit.  For an 'auth' request, the data must contain a set of user/password credentials.  Depending on the server configuration, these credentials could be authenticated in a variety of ways, including typical username/password in a database (using a hash) or via LDAP, for example, to a corporate server.  Eventually, braid may support other authentication techniques as well, including multi-factor.
 
 If enabled, some braid servers may support in-band registration, so that the user can create a new account on the fly by using a 'register' request instead of 'auth'.  If a positive reply is returned, then the account has been created and the session is the considered authenticated.
+
+```js
+{
+   id: 1, 
+   type: 'request', 
+   request: 'register', 
+   data: {user: 'bob', password: 'cGFzc3dvcmQ='}
+}
+
+{
+   id: 1, 
+   from: {domain: 'widgetcorp.com'}, 
+   to: [{userId: 'bob', domain: 'widgetcorp.org', resource: '273516ed-65cb-43ce-b2d5-65a88b8168dd'}], 
+   type: 'reply', 
+   request: 'register' 
+}
+```
 
 Note that braid is built on top of secure websockets.  This keeps authentication very simple and secure -- because unlike REST requests that need to deal with tokens and signing, once an authentication has occurred on a websocket, the socket is secured for the lifetime of that socket and so no other metadata has to be continually exchanged.  If the socket is closed, then one authenticates again on the new socket.
 
@@ -39,9 +64,16 @@ The main problem with a federated protocol is dealing with malicious servers tha
 {
    from: {domain: 'widgetcorp.com'},
    to: [{domain: 'acme.com'}],
-   type: 'cast', 
+   type: 'request', 
    request: 'federate', 
    data: {token: 'd21ef644-1663-4702-abf1-cb5281b93832'}
+}
+
+{
+   from: {domain: 'acme.com'},
+   to: [{domain: 'widgetcorp.com'}],
+   type: 'reply', 
+   request: 'federate'
 }
 ```
 
