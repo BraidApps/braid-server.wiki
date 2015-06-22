@@ -246,6 +246,80 @@ A ping request is typically used for testing.  The recipient is expected to repl
 
 Note that pings can go from a client to its server, or between any two addressable entities in braid.  So your client can ping another client if you know its address.
 
+# Federation
+
+Server-to-server messages are the same as those described above.  However, there are some additional request types that are particular to federation.
+
+### federate
+
+When one braid server wants to federate with another domain -- i.e., open a connection so that messages can be delivered between the domains -- then it opens a connection to that domain and then sends a 'federate' message like this:
+
+```js
+{
+   id: 1,
+   from: {domain: 'example.org'},
+   to: [{domain: 'widgetcorp.com'}], 
+   type: 'request', 
+   request: 'federate',
+   data:  {token: '24a96e87-8db0-40fb-ae0c-188687341104'}
+}
+
+{
+   id: 1,
+   from: {domain: 'widgetcorp.com'},
+   to: [{domain: 'example.org'}], 
+   type: 'reply', 
+   request: 'federate'
+}
+```
+
+### callback
+
+After replying, the receiving domain closes this socket and initiates a callback to the calling domain.  It opens a socket to the server responsible for the originating domain and sends a callback request:
+
+```js
+{
+   id: 1,
+   from: {domain: 'widgetcorp.com'},
+   to: [{domain: 'example.org'}], 
+   type: 'request', 
+   request: 'callback',
+   data:  {token: '24a96e87-8db0-40fb-ae0c-188687341104'}
+}
+
+{
+   id: 1,
+   from: {domain: 'example.org'},
+   to: [{domain: 'widgetcorp.com'}], 
+   type: 'reply', 
+   request: 'callback'
+}
+```
+
+At this point, this federation connection has been authenticated and messages can be exchanged in both directions between these domains.
+
+### close
+
+The federation connection can be used by either domain for on-going messages to be delivered between the domains.  But if the connection has been idle for an extended period, either server is free to close the connection.  But to avoid race conditions (such as a message that was about to be sent just as the far end was concluding that it was idle), the server which wants to close the connection should first issue a close request and delay closing the connection until after receiving a response (or timing out):
+
+```js
+{
+   id: 12341,
+   from: {domain: 'widgetcorp.com'},
+   to: [{domain: 'example.org'}], 
+   type: 'request', 
+   request: 'close'
+}
+
+{
+   id: 12341,
+   from: {domain: 'example.org'},
+   to: [{domain: 'widgetcorp.com'}], 
+   type: 'reply', 
+   request: 'close'
+}
+```
+
 # Tiles
 
 The subject of tiles is an important part of braid and is discussed in its own section.
