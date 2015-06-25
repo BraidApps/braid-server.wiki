@@ -173,9 +173,104 @@ In this example, Bob had reported a tile to Joe in his tile-inventory request th
 
 In the worst case, Joe and Bob each have some of the tile mutations, but neither has all of them.  In that case, Bob will need to ask Joe for a complete list of his mutations and will need to get him to send the ones that Bob doesn't have.  (Joe will need to do the same, but may do this as part of his own tile-inventory exchange.)
 
-(TBD: example of tile-mutation-list)
+```js
+{
+   id: 541,
+   from: {userId: 'bob', domain: 'widgetcorp.com', resource: '98a1e37c-bdc4-4a24-9c88-408a22d92853'},
+   to: [{userId: 'joe', domain: 'example.org', resource: 'c9e82405-3720-40aa-bc5b-98b29938b07e'}],
+   type: 'request', 
+   request: 'tile-mutation-list', 
+   data: {
+      tileId: '1d31fb69-b1e9-495f-8db1-49b0ffad6dec',
+      deliverFull: false,
+      includeDependencies: false
+   }
+}
 
-But a much more common case is where one of the two of them has more mutations than the other.  Let's take the case where Bob has simply fallen behind and Joe has extra mutations that Bob does not yet have.  This can easily be discovered because Joe can check to see if he has a mutation that matches the latestMutationId in Bob's tile summary, and that the stateHash associated with that mutation is the same as his for that mutation.  That means that any mutations after that that Joe has are the ones that Bob will need.  Bob can simply ask Joe to send him all mutations after the latest mutation that Bob has.
+{
+   id: 541,
+   from: {userId: 'joe', domain: 'example.org', resource: 'c9e82405-3720-40aa-bc5b-98b29938b07e'},
+   to: [{userId: 'bob', domain: 'widgetcorp.com', resource: '98a1e37c-bdc4-4a24-9c88-408a22d92853'}],
+   type: 'reply', 
+   request: 'tile-mutation-list', 
+   data: {
+      tileId:
+      descriptors: [
+         {
+            id:  '612587d2-6296-43ec-95d3-8a6c8f25d4d6',
+            stateHash: 141948299
+         },
+... (omitted for clarity)
+         {
+            id:  'ec02bca6-84fb-4a81-b373-280628e6a8c0',
+            stateHash: 2092349234
+         },
+      ]
+   }
+}
+```
 
-(TBD:  example of tile-mutation-list, reply, and tile-mutation)
+Note that 'deliverFull' is false.  This tells Joe that Bob only wants a list of mutations -- not to be sent them all.  With these mutation descriptors, Bob can now compare against the mutations he has for this tile based on the mutation IDs.  The 'stateHash' values summarize the state of the tile as of that mutation.  In this way, it becomes possible for someone to spot where the tile states diverge -- suggesting a missing mutation on one side or the other, for example.
+
+Bob can now make a request for any specific mutation that Joe has reported, but that Bob is missing.
+
+```js
+{
+   id: 542,
+   from: {userId: 'bob', domain: 'widgetcorp.com', resource: '98a1e37c-bdc4-4a24-9c88-408a22d92853'},
+   to: [{userId: 'joe', domain: 'example.org', resource: 'c9e82405-3720-40aa-bc5b-98b29938b07e'}],
+   type: 'cast', 
+   request: 'tile-mutation-resend', 
+   data: {
+      tileId: '1d31fb69-b1e9-495f-8db1-49b0ffad6dec',
+      mutationId: 'ec02bca6-84fb-4a81-b373-280628e6a8c0'
+   }
+}
+```
+
+Joe will receive this message and will send the requested mutation to Bob using a tile-mutation message.  (Remember that there is no problem receiving multiple copies of a mutation or receiving them out-of-order.  Mutation processing will resolve any problems arising from this.)
+
+We've talked about where Joe and Bob each have some but not the same mutations.  But a much more common case is where one of the two of them has more mutations than the other.  Let's take the case where Bob has simply fallen behind and Joe has extra mutations that Bob does not yet have.  This can easily be discovered because Joe can check to see if he has a mutation that matches the latestMutationId in Bob's tile summary, and that the stateHash associated with that mutation is the same as his for that mutation.  That means that any mutations after that that Joe has are the ones that Bob will need.  Bob can simply ask Joe to send him all mutations after the latest mutation that Bob has.
+
+```js
+{
+   id: 541,
+   from: {userId: 'bob', domain: 'widgetcorp.com', resource: '98a1e37c-bdc4-4a24-9c88-408a22d92853'},
+   to: [{userId: 'joe', domain: 'example.org', resource: 'c9e82405-3720-40aa-bc5b-98b29938b07e'}],
+   type: 'request', 
+   request: 'tile-mutation-list', 
+   data: {
+      tileId: '1d31fb69-b1e9-495f-8db1-49b0ffad6dec',
+      startingAfter: '7f784cd6-3f9d-4b11-90fa-7ef14298e6a1',
+      deliverFull: true,
+      includeDependencies: true
+   }
+}
+
+{
+   id: 541,
+   from: {userId: 'joe', domain: 'example.org', resource: 'c9e82405-3720-40aa-bc5b-98b29938b07e'},
+   to: [{userId: 'bob', domain: 'widgetcorp.com', resource: '98a1e37c-bdc4-4a24-9c88-408a22d92853'}],
+   type: 'reply', 
+   request: 'tile-mutation-list', 
+   data: {
+      tileId:
+      descriptors: [
+         {
+            id:  '8930085f-cfde-43d3-ad3a-2834906f63a8',
+            stateHash: 141948299
+         },
+... (omitted for clarity)
+         {
+            id:  'ec02bca6-84fb-4a81-b373-280628e6a8c0',
+            stateHash: 2092349234
+         },
+      ]
+   }
+}
+```
+
+In this case, a smaller number of descriptors are returned and because 'deliverFull' was true, Joe will also send a tile-mutation message for each one of these.  Bob will then be up to date on the tile.
+
+
 
