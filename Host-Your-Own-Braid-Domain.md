@@ -65,14 +65,14 @@ With any text editor, create a configuration file needed by braid server.  The f
 	},
 	"client" : {
 		"enabled" : true,
-		"ssl" : false,
+		"ssl" : true,
 		"port" : 25555,
 		"hello" : {
 		}
 	},
 	"federation" : {
 		"enabled" : true,
-		"ssl" : false,
+		"ssl" : true,
 		"port" : 25557,
 		"idleInSeconds" : 300,
 		"hello" : {
