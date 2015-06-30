@@ -60,10 +60,12 @@ Next, Joe sends the file descriptor to Bob.  This can be done using any secure m
 Now Bob wants to display Joe's photo on a web page on his client.  Following the federation model, the URL that Bob uses is on the file server in Bob's domain.  Using DNS, Bob found his own file server at fileserver.widgetcorp.com:30001.
 
 ```
-GET https://fileserver.widgetcorp.com:30001/example.org/b88b1ad9-6b2b-4f7d-8601-fd784ba47f81?decrypt=true&key=a7bd65ed-1f40-4096-9b1a-57ce8ddf6993
+GET https://fileserver.widgetcorp.com:30001/example.org/b88b1ad9-6b2b-4f7d-8601-fd784ba47f81/beach.png?decrypt=true&key=a7bd65ed-1f40-4096-9b1a-57ce8ddf6993
 ```
 
 Note that the URL contains the originating domain and the file ID.  It also has parameters that request that Bob's server do on-the-fly decryption.
+
+Also, notice that Bob's client has put a filename ('beach.png') on the end of the URL after the domain and file ID.  This is ignored by the server, but serves an important purpose, because it assigns the default filename for Bob's own browser so that if the user chooses to save that file locally, that will be the name it will choose.
 
 Bob's server checks to see if it already has cached this file.  If it hasn't, then it will issue a request to Joe's file server to get a copy of the file.  (It uses DNS to find the server appropriate to the example.org domain.)
 
