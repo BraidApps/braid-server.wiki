@@ -107,3 +107,6 @@ However, if braid-server ever stops for some reason, you may want to have it aut
 You should now be able to install a braid client and check that it can connect to your new domain.  (Remember that DNS changes can take some time to propagate.)
 
 Also, you should check to see that federation is working correctly.  You can do this by exchanging messages with another braid domain.  For example, you can ping 'braid.io' which will require that your server successfully federates with the server at braid.io.
+
+
+Problems?  Questions?  Open an issue here.
